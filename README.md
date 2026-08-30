@@ -89,15 +89,15 @@ If a job board blocks automated fetching, paste the posting text directly instea
 
 ## Using it without Claude Code
 
-The workflow instructions are plain Markdown under `.claude/commands/`, so **any agent can follow them**. In an agent-agnostic tool (opencode, etc.) you drive the pipeline conversationally:
+The workflow instructions are plain Markdown under `.claude/commands/`, so **any agent can follow them**. In an agent-agnostic tool (opencode, Codex, Gemini CLI, Cursor, or a plain terminal) you drive the pipeline conversationally:
 
 ```
 Evaluate this: <job posting URL or text>
-Apply to the revolte.ai backend role: <posting>
+Apply to this backend role: <posting>
 Prep me for this interview: <posting URL>
 ```
 
-The portal search CLIs run standalone too:
+The mechanical steps are plain commands too — no agent-specific builtins required:
 
 ```bash
 # LinkedIn — pick a location, keywords, and remote/hybrid/onsite
@@ -105,7 +105,12 @@ bun run .agents/skills/linkedin-search/cli/src/cli.ts search -l "India" -q "Pyth
 
 # freehire — tech jobs via an open aggregator API
 bun run .agents/skills/freehire-search/cli/src/cli.ts search -q "python backend" --country IN
+
+# Fetch a posting as clean text (survives 403s/login walls via browser-UA retry)
+python tools/fetch_posting.py https://example.com/jobs/12345 --out documents/postings/12345.md
 ```
+
+An end-to-end apply with any agent is then: fetch the posting with `fetch_posting.py`, hand the result (or the saved file) to your agent, and have it follow `.claude/commands/apply.md` to evaluate, draft, compile, and verify. See `AGENTS.md` for the full any-agent runbook.
 
 ---
 
@@ -126,6 +131,7 @@ bun run .agents/skills/freehire-search/cli/src/cli.ts search -q "python backend"
 ```
 jobscout-ai/
 ├── CLAUDE.md                       # Your full candidate profile
+├── AGENTS.md                       # Any-agent runbook (setup/search/apply with any tool)
 ├── .claude/
 │   ├── commands/                   # /setup, /apply, /scrape, /interview, ...
 │   └── skills/job-application-assistant/   # Profile + methodology (01-07)
@@ -133,7 +139,7 @@ jobscout-ai/
 ├── cv/                             # LaTeX CV template (moderncv, banking style)
 ├── cover_letters/                  # LaTeX cover letter class (cover.cls)
 ├── documents/                      # Career source materials (gitignored personal data)
-├── tools/                          # Verify PDFs, lint skills, security guards
+├── tools/                          # fetch_posting.py, verify_pdf.py, lint skills, security guards
 ├── job_search_tracker.csv          # Application tracker (gitignored)
 └── SETUP.md                        # Full setup guide
 ```
